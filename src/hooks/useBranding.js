@@ -21,7 +21,10 @@ export function useBranding() {
 
   // Keep the browser tab title in step with the setting.
   useEffect(() => {
-    if (branding.productName) document.title = branding.productName;
+    // An investor's data room page sets its own title (the company, never the product name).
+    if (branding.productName && !window.location.pathname.startsWith('/room/')) {
+      document.title = branding.productName;
+    }
   }, [branding.productName]);
 
   return branding;

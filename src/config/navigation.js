@@ -7,6 +7,7 @@ import {
   Globe,
   Inbox,
   Link2,
+  Vault,
   KanbanSquare,
   LayoutDashboard,
   ListChecks,
@@ -64,6 +65,8 @@ export const NAV_ITEMS = [
   { to: '/website', label: 'Website', icon: Globe, features: ['website'] },
   // Useful web addresses with their credentials (founder, 2026-10-30).
   { to: '/links', label: 'Links', icon: Link2, features: ['links'] },
+  // The investor data room: documents for investors behind personal links (decision 0018).
+  { to: '/data-room', label: 'Data room', icon: Vault, features: ['data_room'] },
   { to: '/chat', label: 'Chat', icon: MessagesSquare, features: ['chat'], phase: '12' },
   // Login accounts of the team (decision 0009). Not to be confused with Accounts = customer companies.
   { to: '/users', label: 'Users', icon: Users, features: ['users'] },

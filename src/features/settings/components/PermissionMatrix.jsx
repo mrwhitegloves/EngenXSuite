@@ -21,6 +21,7 @@ const FEATURE_LABELS = {
   imports: 'CSV import',
   website: 'Website',
   links: 'Links',
+  data_room: 'Data room (investors)',
   chat: 'Team chat',
   users: 'Users',
   settings: 'Settings',

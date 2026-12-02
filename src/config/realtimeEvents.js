@@ -44,7 +44,9 @@ export const REALTIME_REFETCH = {
   'imports.changed': [['imports']],
   // A list in Settings changed (statuses, stages, categories): reload the lists and the records
   // that show their names.
-  'status-lists.changed': [['status-lists'], ['accounts'], ['opportunities']],
+  'status-lists.changed': [['status-lists'], ['accounts'], ['opportunities'], ['data-room']],
+  // The investor data room changed: content, settings, an investor or their reading.
+  'data-room.changed': [['data-room']],
   // The product name or company name changed.
   'branding.changed': [['branding']],
 };

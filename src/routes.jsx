@@ -18,6 +18,7 @@ import SettingsPage from './features/settings/pages/SettingsPage.jsx';
 import UsersPage from './features/users/pages/UsersPage.jsx';
 import WebsitePage from './features/website/pages/WebsitePage.jsx';
 import LinksPage from './features/links/pages/LinksPage.jsx';
+import DataRoomRoutes from './features/dataRoom/DataRoomRoutes.jsx';
 import GeneratorRoutes from './features/generator/GeneratorRoutes.jsx';
 import WhatsAppRoutes from './features/whatsapp/WhatsAppRoutes.jsx';
 import { useCan } from './hooks/useCan.js';
@@ -37,6 +38,7 @@ const PAGES = {
   '/users': UsersPage,
   '/website': WebsitePage,
   '/links': LinksPage,
+  '/data-room': DataRoomRoutes,
   '/settings': SettingsPage,
 };
 
