@@ -26,6 +26,12 @@ const LISTS = [
     help: 'Where a lead stands in day-to-day follow-up, for example DNP or Follow-up. A lead also has a pipeline stage; the two are separate.',
     noun: 'status',
   },
+  {
+    key: 'investor-statuses',
+    label: 'Investor statuses',
+    help: 'Where an investor stands in the data room, for example In talks or Term sheet. An investor who is still "Invited" moves to "Opened" by themselves when they first open their link.',
+    noun: 'status',
+  },
 ];
 
 // The steps a lead moves through. No default (a new lead starts in the first open stage);

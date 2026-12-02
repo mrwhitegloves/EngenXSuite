@@ -8,6 +8,7 @@ import { useTheme } from './hooks/useTheme.js';
 import LoginPage from './features/auth/pages/LoginPage.jsx';
 import BookingPage from './features/public/pages/BookingPage.jsx';
 import StopMailPage from './features/public/pages/StopMailPage.jsx';
+import InvestorRoomPage from './features/public/pages/InvestorRoomPage.jsx';
 
 // Decides what to show from the sign-in state: loading, an error, the sign-in pages, or the app.
 export default function App() {
@@ -20,11 +21,17 @@ export default function App() {
   const { pathname } = useLocation();
 
   // A customer's page: shown to anyone, signed in or not.
-  if (pathname.startsWith('/book/') || pathname.startsWith('/stop-mail/')) {
+  if (
+    pathname.startsWith('/book/') ||
+    pathname.startsWith('/stop-mail/') ||
+    pathname.startsWith('/room/')
+  ) {
     return (
       <Routes>
         <Route path="/book/:slug" element={<BookingPage />} />
         <Route path="/stop-mail/:token" element={<StopMailPage />} />
+        {/* An investor's personal data-room link (decision 0018). */}
+        <Route path="/room/:code" element={<InvestorRoomPage />} />
       </Routes>
     );
   }
