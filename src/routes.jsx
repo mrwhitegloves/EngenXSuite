@@ -17,7 +17,7 @@ import PipelineRoutes from './features/pipeline/PipelineRoutes.jsx';
 import SettingsPage from './features/settings/pages/SettingsPage.jsx';
 import UsersPage from './features/users/pages/UsersPage.jsx';
 import WebsitePage from './features/website/pages/WebsitePage.jsx';
-import LinksPage from './features/links/pages/LinksPage.jsx';
+import LinksRoutes from './features/links/LinksRoutes.jsx';
 import DataRoomRoutes from './features/dataRoom/DataRoomRoutes.jsx';
 import GeneratorRoutes from './features/generator/GeneratorRoutes.jsx';
 import WhatsAppRoutes from './features/whatsapp/WhatsAppRoutes.jsx';
@@ -37,7 +37,7 @@ const PAGES = {
   '/bulk': BulkPage,
   '/users': UsersPage,
   '/website': WebsitePage,
-  '/links': LinksPage,
+  '/links': LinksRoutes,
   '/data-room': DataRoomRoutes,
   '/settings': SettingsPage,
 };

@@ -1,34 +1,36 @@
 import { useState } from 'react';
-import { Check, Copy, ExternalLink, Eye, EyeOff, Link2, Pencil, Plus, Trash2 } from 'lucide-react';
-import { useSearchParams } from 'react-router-dom';
+import {
+  Activity,
+  Check,
+  Copy,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Link2,
+  Pencil,
+  Plus,
+  Trash2,
+} from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
 import PageHeader from '../../../components/layout/PageHeader.jsx';
 import ConfirmDialog from '../../../components/shared/ConfirmDialog.jsx';
 import Pagination from '../../../components/shared/Pagination.jsx';
 import EmptyState from '../../../components/shared/states/EmptyState.jsx';
-import { compactInputClass, primaryButtonClass } from '../../../components/shared/form.jsx';
+import {
+  compactInputClass,
+  primaryButtonClass,
+  secondaryButtonClass,
+} from '../../../components/shared/form.jsx';
 import { useCan } from '../../../hooks/useCan.js';
 import { useLinkActions, useLinks } from '../api.js';
 import LinkDialog from '../components/LinkDialog.jsx';
+import LoginSwitch from '../components/LoginSwitch.jsx';
+import { useCopy } from '../hooks.js';
 
 const iconButton =
   'inline-flex items-center justify-center rounded-md p-1.5 text-text-muted hover:bg-page hover:text-text ' +
   'focus-visible:outline-2 focus-visible:outline-brand';
-
-/** Copies text and shows a tick for two seconds. */
-function useCopy() {
-  const [copied, setCopied] = useState('');
-  const copy = async (id, text) => {
-    try {
-      await navigator.clipboard.writeText(text);
-    } catch {
-      window.prompt('Copy this:', text);
-      return;
-    }
-    setCopied(id);
-    setTimeout(() => setCopied((current) => (current === id ? '' : current)), 2000);
-  };
-  return { copied, copy };
-}
 
 /** The address without "https://", for a short label. */
 const shortUrl = (url) => url.replace(/^https?:\/\//, '').replace(/\/$/, '');
@@ -67,7 +69,7 @@ function Credential({ linkId, index, item, copied, copy }) {
   );
 }
 
-function LinkCard({ link, canEdit, canDelete, onEdit, onDelete, copied, copy }) {
+function LinkCard({ link, update, canEdit, canDelete, onEdit, onDelete, copied, copy }) {
   return (
     <article className="flex flex-col overflow-hidden rounded-lg border border-border bg-surface">
       <a
@@ -131,7 +133,7 @@ function LinkCard({ link, canEdit, canDelete, onEdit, onDelete, copied, copy }) 
         </div>
         {link.description && <p className="text-sm text-text-muted">{link.description}</p>}
         {link.credentials.length > 0 && (
-          <div className="mt-auto space-y-1 border-t border-border pt-2">
+          <div className="space-y-1 border-t border-border pt-2">
             {link.credentials.map((item, index) => (
               <Credential
                 key={`${item.key}-${index}`}
@@ -144,6 +146,24 @@ function LinkCard({ link, canEdit, canDelete, onEdit, onDelete, copied, copy }) 
             ))}
           </div>
         )}
+        <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-border pt-2 text-sm">
+          {link.gateKey && <LoginSwitch link={link} update={update} disabled={!canEdit} />}
+          <Link
+            to={`/links/${link.id}/logins`}
+            className="inline-flex items-center gap-1 text-brand-text hover:underline"
+          >
+            <KeyRound size={14} aria-hidden="true" />
+            {link.gateKey ? `Logins (${link.loginCount})` : 'Set up login'}
+          </Link>
+          {link.gateKey && (
+            <Link
+              to={`/links/tracking?link=${link.id}`}
+              className="inline-flex items-center gap-1 text-brand-text hover:underline"
+            >
+              <Activity size={14} aria-hidden="true" /> Tracking
+            </Link>
+          )}
+        </div>
       </div>
     </article>
   );
@@ -158,6 +178,7 @@ export default function LinksPage() {
   const [text, setText] = useState(search);
   const [dialog, setDialog] = useState(null); // { link } | 'new'
   const [deleting, setDeleting] = useState(null);
+  const [switching, setSwitching] = useState(null); // true | false: the login of all software
   const { copied, copy } = useCopy();
   const links = useLinks({ search, page });
   const actions = useLinkActions();
@@ -175,6 +196,27 @@ export default function LinksPage() {
   return (
     <>
       <PageHeader title="Links" description="Useful web addresses, with their login details.">
+        {can('links', 'edit') && (
+          <>
+            <button
+              type="button"
+              className={secondaryButtonClass}
+              onClick={() => setSwitching(true)}
+            >
+              All logins on
+            </button>
+            <button
+              type="button"
+              className={secondaryButtonClass}
+              onClick={() => setSwitching(false)}
+            >
+              All logins off
+            </button>
+          </>
+        )}
+        <Link to="/links/tracking" className={secondaryButtonClass}>
+          <Activity size={16} /> Tracking
+        </Link>
         {can('links', 'create') && (
           <button type="button" className={primaryButtonClass} onClick={() => setDialog('new')}>
             <Plus size={16} /> New link
@@ -199,6 +241,9 @@ export default function LinksPage() {
         />
       </form>
 
+      {actions.update.isError && !dialog && (
+        <p className="mb-2 text-sm text-danger">{actions.update.error.message}</p>
+      )}
       {links.isError ? (
         <p className="text-danger">{links.error.message}</p>
       ) : links.isPending ? (
@@ -215,6 +260,7 @@ export default function LinksPage() {
             <LinkCard
               key={link.id}
               link={link}
+              update={actions.update}
               canEdit={can('links', 'edit')}
               canDelete={can('links', 'delete')}
               onEdit={() => setDialog({ link })}
@@ -247,7 +293,23 @@ export default function LinksPage() {
         onConfirm={() => actions.remove.mutate(deleting.id, { onSuccess: () => setDeleting(null) })}
         onClose={() => setDeleting(null)}
       >
-        The link, its login details and its picture are removed.
+        The link, its login details, its picture, its partner and client logins and its tracking are
+        removed.
+      </ConfirmDialog>
+      <ConfirmDialog
+        open={switching !== null}
+        title={switching ? 'Switch on the login of every software?' : 'Switch off every login?'}
+        confirmLabel={switching ? 'Switch all on' : 'Switch all off'}
+        isBusy={actions.setLoginForAll.isPending}
+        error={actions.setLoginForAll.error?.message}
+        onConfirm={() =>
+          actions.setLoginForAll.mutate(switching, { onSuccess: () => setSwitching(null) })
+        }
+        onClose={() => setSwitching(null)}
+      >
+        {switching
+          ? 'Every software then opens only with a login ID and password. A software without a login ID opens for nobody.'
+          : 'Every software then opens for everyone who has its link. The login IDs are kept.'}
       </ConfirmDialog>
     </>
   );

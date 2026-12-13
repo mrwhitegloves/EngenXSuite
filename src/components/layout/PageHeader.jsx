@@ -6,7 +6,7 @@ export default function PageHeader({ title, description, children }) {
         <h1 className="text-xl font-semibold">{title}</h1>
         {description && <p className="mt-0.5 text-text-muted">{description}</p>}
       </div>
-      {children && <div className="flex items-center gap-2">{children}</div>}
+      {children && <div className="flex flex-wrap items-center gap-2">{children}</div>}
     </div>
   );
 }
